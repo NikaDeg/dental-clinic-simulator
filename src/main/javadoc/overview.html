@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Dental Clinic Simulator</title>
+</head>
+<body>
+<p>A discrete event simulator of a dental clinic, with a JavaFX user interface.</p>
+
+<p>Patients arrive at random times and come for one of three reasons. The reason decides
+their route through the clinic:</p>
+<ul>
+  <li><b>Tooth pain:</b> Reception, X-ray, Dentist, Reception</li>
+  <li><b>Cleaning:</b> Reception, Hygienist, Reception</li>
+  <li><b>Check-up:</b> Reception, Dentist, Reception</li>
+</ul>
+<p>The first visit to the reception is check-in, the last one is payment. Every room serves one
+patient at a time; the others wait in its queue.</p>
+
+<p><strong>Structure (MVC)</strong></p>
+<ul>
+  <li><b>Model:</b> {@link simu.framework} is a general three-phase simulation engine;
+      {@link simu.model} is the dental clinic built on it; {@link simu.data} saves the results
+      to a MariaDB database.</li>
+  <li><b>View:</b> {@link view} and its sub-packages are the JavaFX screens
+      (Set up, Running and Results).</li>
+  <li><b>Controller:</b> {@link controller} connects the two. The engine runs in its own thread,
+      and the controller passes its updates to the JavaFX thread.</li>
+</ul>
+
+<p><strong>Running</strong></p>
+<p>Run <code>mvn</code> in the project folder (the default goal is <code>javafx:run</code>).
+<code>mvn test</code> runs the JUnit tests, and <code>mvn javadoc:javadoc</code> makes this documentation.</p>
+</body>
+</html>

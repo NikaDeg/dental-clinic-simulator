@@ -34,3 +34,6 @@ Thumbs.db
 desktop.ini
 
 .env
+
+# Generated Javadoc (mvn javadoc:javadoc), hosted on users.metropolia.fi
+docs/apidocs/

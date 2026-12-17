@@ -9,7 +9,23 @@ import view.SimulatorGUI;
  *			- --module-path "lib" --add-modules javafx.controls,javafx.fxml
  */
 
+/**
+ * Entry point of the dental clinic simulator.
+ * <p>
+ * Starts the JavaFX user interface {@link SimulatorGUI}. Run it with {@code mvn}
+ * (the default goal is {@code javafx:run}) or straight from the IDE.
+ */
 public class Main { // Simulator using Java FX
+
+	/** Not used: the class only holds {@link #main(String[])}. */
+	private Main() {
+	}
+
+	/**
+	 * Starts the simulator.
+	 *
+	 * @param args command line arguments, passed on to JavaFX
+	 */
 	public static void main(String args[]) {
 		SimulatorGUI.main(args);
 	}

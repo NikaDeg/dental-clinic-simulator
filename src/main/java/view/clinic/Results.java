@@ -22,11 +22,25 @@ import simu.model.ServicePoint;
 import simu.model.ServicePointType;
 import view.clinic.ToothIcon;
 
+/**
+ * The results part of the Results screen: the headline, the time statistics,
+ * the finished patients by visit reason (as rows of teeth), and the service point table.
+ * The layout is in /fxml/Results.fxml.
+ */
 public class Results extends VBox {
+    /** Headline, last patient text, average wait and average time in the clinic. */
     @FXML private Label headline, lastPatient, avgWait, avgTimeInClinic;
+    /** Place for a picture next to the results. */
     @FXML private StackPane creatureSlot;
+    /** Finished patients by visit reason, and the service point table. */
     @FXML private GridPane reasonTable, servicePointTable;
 
+    /**
+     * Builds this view from an FXML file whose root is {@code <fx:root>}.
+     *
+     * @param path resource path of the FXML file
+     * @throws IllegalStateException if the file cannot be loaded
+     */
     protected void loadFxml(String path) {
         FXMLLoader loader = new FXMLLoader(ClinicPlan.class.getResource(path));
         loader.setRoot(this);
@@ -39,6 +53,7 @@ public class Results extends VBox {
         }
     }
 
+    /** Loads {@code /fxml/Results.fxml} and shows empty results (all zero). */
     public Results(){
         loadFxml("/fxml/Results.fxml");
         setReasonTable(0, 0, 0);
@@ -46,6 +61,13 @@ public class Results extends VBox {
         setTimeStats(0, 0, 0, 0, 0, 0);
     }
 
+    /**
+     * Shows the finished patients by visit reason: a number and a row of teeth for each reason.
+     *
+     * @param checkUp  finished check-up patients
+     * @param cleaning finished cleaning patients
+     * @param pain     finished tooth pain patients
+     */
     public void setReasonTable(int checkUp, int cleaning, int pain) {
         Label checkUpLabel = new Label(String.valueOf(checkUp) + " check-up");
         Label cleaningLabel = new Label(String.valueOf(cleaning) + " cleaning");
@@ -60,6 +82,14 @@ public class Results extends VBox {
 
     }
 
+    /**
+     * Makes a row of teeth.
+     *
+     * @param count how many teeth
+     * @param row   not used
+     * @param color colour of the crowns
+     * @return the row of teeth
+     */
     private FlowPane addTeeth(int count, int row, String color) {
         FlowPane teeth = new FlowPane(6, 6);
         for (int i = 1; i <= count; i++) {
@@ -68,6 +98,13 @@ public class Results extends VBox {
         return teeth;
     }
 
+    /**
+     * Fills the service point table, the busiest first: name, busy bar, served,
+     * average wait and longest queue. The header row stays; the old rows are removed.
+     *
+     * @param servicePointsValues the service points (the list is sorted in place)
+     * @param totalTime           how long the clinic was open, used for the utilization
+     */
     public void setServicePointsTable(List<ServicePoint> servicePointsValues, double totalTime) {
         servicePointTable.getChildren().removeIf(n -> {
             Integer r = GridPane.getRowIndex(n);
@@ -106,6 +143,13 @@ public class Results extends VBox {
         }
     }
 
+    /**
+     * Makes one table cell that is never shortened to "...".
+     *
+     * @param text         the text
+     * @param extraClasses more CSS style classes
+     * @return the cell label
+     */
     private Label cell(String text, String... extraClasses) {
         Label l = new Label(text);
         l.getStyleClass().add("sp-cell");
@@ -114,6 +158,16 @@ public class Results extends VBox {
         return l;
     }
 
+    /**
+     * Shows the headline, when the last patient left, and the averages per finished patient.
+     *
+     * @param arrivedCount      patients that arrived
+     * @param finishedCount     patients that finished their visit
+     * @param totalWaitingTime  waiting time of all finished patients together, in minutes
+     * @param totalTimeInClinic time in the clinic of all finished patients together, in minutes
+     * @param lastDepartureTime when the last patient left, in minutes
+     * @param closingTime       when the clinic closed to new patients, in minutes
+     */
     public void setTimeStats(int arrivedCount, int finishedCount, double totalWaitingTime,
                              double totalTimeInClinic, double lastDepartureTime, double closingTime) {
         DecimalFormat one = new DecimalFormat("#0.0");

@@ -12,23 +12,52 @@ import java.util.Random;
 import java.util.ArrayList;
 
 
+/**
+ * The simulation engine of the dental clinic.
+ * <p>
+ * Creates the four service points (Reception, X-ray, Hygienist, Dentist) and the arrival
+ * process, moves patients along their routes, sends snapshots to the UI after every round,
+ * and at the end sends the results to the UI and saves them to the database.
+ * <p>
+ * Patients arrive until the simulation time (closing time); after that the patients
+ * already inside are still served, and the run ends when the event list is empty.
+ */
 public class MyEngine extends Engine {
+	/** Creates the arrivals of new patients. */
 	private ArrivalProcess arrivalProcess;
+	/** The service points of the clinic, one of each type. */
 	private final Map<ServicePointType, ServicePoint> servicePoints = new EnumMap<>(ServicePointType.class);
+	/** Random numbers for the visit reasons and the seeds. */
 	private final Random random = new Random();
 
+	/** Share of check-up patients, 0.0 to 1.0. */
 	private final double probCheckup;
+	/** Share of tooth pain patients, 0.0 to 1.0. The rest come for cleaning. */
 	private final double probToothPain;
 
+	/** Patients that have arrived. */
 	private int arrivedCount = 0;
+	/** Patients that have left the clinic. */
 	private int finishedCount = 0;
+	/** Time in the clinic of all finished patients together. */
 	private double totalTimeInClinic = 0;
+	/** Waiting time of all finished patients together. */
 	private double totalWaitingTime = 0;
+	/** When the last patient left. */
 	private double lastDepartureTime = 0;
+	/** Finished patients for each visit reason. */
 	private final Map<VisitReason, Integer> finishedByReason = new EnumMap<>(VisitReason.class);
+	/** The settings of this run. */
 	private final SimulationParams params;
+	/** Saves the results to the database at the end. */
 	private final RunRepository repository = new RunRepository();
 
+	/**
+	 * Creates the engine, the service points and the arrival process for one run.
+	 *
+	 * @param controller the controller that receives the results
+	 * @param p          the settings of the run (arrival interval, visit reason shares, service times)
+	 */
 	public MyEngine(IControllerMtoV controller, SimulationParams p) {
 		super(controller);
 		Customer.resetIds();   // every run starts again at patient 1
@@ -61,15 +90,27 @@ public class MyEngine extends Engine {
 		}
 	}
 
+	/**
+	 * Gives a new random seed for a distribution, so every run is different.
+	 *
+	 * @return a seed of 1 or more
+	 */
 	private long newSeed() {
 		return 1 + Integer.toUnsignedLong(random.nextInt());
 	}
 
+	/** Creates the first arrival. */
 	@Override
 	protected void  initialization() {	// First arrival in the system
 		arrivalProcess.generateNextEvent();
 	}
 
+	/**
+	 * Handles a B event: a new patient goes to the reception queue (only while the clinic is open),
+	 * or a patient who is done moves to the next stop of the route.
+	 *
+	 * @param t the event to handle
+	 */
 	@Override
 	protected void runEvent(Event t) {  // B phase events
 		switch ((EventType) t.getType()) {
@@ -92,6 +133,12 @@ public class MyEngine extends Engine {
 		}
 	}
 
+	/**
+	 * Takes the served patient out of a service point and puts them into the next queue,
+	 * or lets them leave if the route is over.
+	 *
+	 * @param from the service point whose service ended
+	 */
 	private void movePatient(ServicePointType from) {
 		Customer c = servicePoints.get(from).removeQueue();
 		ServicePointType next = c.nextStop();
@@ -102,6 +149,11 @@ public class MyEngine extends Engine {
 		}
 	}
 
+	/**
+	 * A patient leaves the clinic: their times are added to the statistics.
+	 *
+	 * @param c the patient who leaves
+	 */
 	private void leaveClinic(Customer c) {
 		double now = Clock.getInstance().getClock();
 		c.setRemovalTime(now);
@@ -113,6 +165,11 @@ public class MyEngine extends Engine {
 		finishedByReason.merge(c.getReason(), 1, Integer::sum);
 	}
 
+	/**
+	 * Picks a random visit reason with the shares from the settings.
+	 *
+	 * @return the visit reason of a new patient
+	 */
 	private VisitReason randomReason() {
 		double x = random.nextDouble();
 		if (x < probCheckup) return VisitReason.CHECKUP;
@@ -120,6 +177,10 @@ public class MyEngine extends Engine {
 		return VisitReason.CLEANING;
 	}
 
+	/**
+	 * C phase: every free service point with patients in line starts a service.
+	 * Then the state of every room and the counts are sent to the UI.
+	 */
 	@Override
 	protected void tryCEvents() {
 		for (ServicePoint p : servicePoints.values()) {
@@ -147,12 +208,20 @@ public class MyEngine extends Engine {
 												finishedCount);
 	}
 
+	/**
+	 * The run goes on while there are events: arrivals stop at closing time,
+	 * but the patients inside are still served.
+	 *
+	 * @return {@code true} while the event list is not empty
+	 */
 	@Override
 	protected boolean simulate() {
 		return !eventList.isEmpty();
 	}
 
-	
+	/**
+	 * Sends the results to the UI, prints them to the console and saves them to the database.
+	 */
 	@Override
 	protected void results() {
 		controller.showReasons(

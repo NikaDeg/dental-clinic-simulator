@@ -16,13 +16,21 @@ import javafx.scene.layout.VBox;
  */
 public class SidebarStart extends VBox {
 
+    /** The setting fields: simulation time, delay, new patient interval, check-up and tooth pain shares. */
     @FXML
     private TextField simuTime, simuDelay, simuArrivalInt, checkUp, toothPain;
+    /** The computed cleaning share, and the error message. */
     @FXML
     private Label cleaning, errorLabel;
+    /** Starts the run. */
     @FXML
     private Button startButton;
 
+    /**
+     * Loads the sidebar from {@code /fxml/SideBarStart.fxml}.
+     *
+     * @throws IllegalStateException if the FXML file cannot be loaded
+     */
     public SidebarStart() {
         FXMLLoader loader = new FXMLLoader(SidebarStart.class.getResource("/fxml/SideBarStart.fxml"));
         loader.setRoot(this);
@@ -35,32 +43,40 @@ public class SidebarStart extends VBox {
         }
     }
 
+    /** {@return the simulation time field (minutes)} */
     public TextField getSimuTime() {
         return simuTime;
     }
 
+    /** {@return the delay field (milliseconds)} */
     public TextField getSimuDelay() {
         return simuDelay;
     }
 
+    /** {@return the new patient interval field (minutes)} */
     public TextField getSimuArrivalInt() {
         return simuArrivalInt;
     }
 
+    /** {@return the check-up share field (percent)} */
     public TextField getCheckUp() {
         return checkUp;
     }
 
+    /** {@return the tooth pain share field (percent)} */
     public TextField getToothPain() {
         return toothPain;
     }
 
+    /** {@return the cleaning share label (what is left of 100 %)} */
     public Label getCleaning() {
         return cleaning;
     }
 
+    /** {@return the label that shows what is wrong with the settings} */
     public Label getErrorLabel() { return errorLabel; }
 
+    /** {@return the Start button} */
     public Button getStartButton() {
         return startButton;
     }
