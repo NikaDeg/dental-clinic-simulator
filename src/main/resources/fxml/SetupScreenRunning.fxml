@@ -2,12 +2,12 @@
 
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressBar?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import view.clinic.ClinicPlanRunning?>
+<?import view.frame.FitPane?>
 <?import view.frame.IllustratedFrame?>
 <?import view.sidebar.SidebarRunning?>
 
@@ -15,7 +15,7 @@
        left:   the sidebar, full height
        center: top    - the clock and the counts,
                         and under them the day bar (one ProgressBar that fills up as time passes)
-               middle - the clinic plan (scrolls)
+               middle - the clinic plan, shrunk to fit the window (no scrolling)
      fx:root means "the root is the Java object that loads this file". -->
 <fx:root  type="javafx.scene.layout.BorderPane"
     stylesheets="@../css/clinic.css"
@@ -46,16 +46,14 @@
                          maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
         </HBox>
 
-        <!-- ===== Middle: the plan; it takes all the height left and scrolls ===== -->
-        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
-            <VBox alignment="TOP_CENTER" styleClass="screen">
-                <IllustratedFrame fx:id="frame">
-                    <plan>
-                        <ClinicPlanRunning fx:id="plan" />
-                    </plan>
-                </IllustratedFrame>
-            </VBox>
-        </ScrollPane>
+        <!-- ===== Middle: the plan; it takes all the height left and shrinks to fit it ===== -->
+        <FitPane styleClass="screen" VBox.vgrow="ALWAYS">
+            <IllustratedFrame fx:id="frame">
+                <plan>
+                    <ClinicPlanRunning fx:id="plan" />
+                </plan>
+            </IllustratedFrame>
+        </FitPane>
       </VBox>
    </center>
 </fx:root>
