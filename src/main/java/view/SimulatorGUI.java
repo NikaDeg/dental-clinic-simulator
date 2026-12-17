@@ -38,39 +38,72 @@ import view.screen.SetupScreenRunning;
 import view.theme.Assets;
 
 
+/**
+ * The JavaFX application: the window and its three screens.
+ * <ul>
+ *   <li><b>Set up</b> ({@link SetupScreen}): the settings of the run, checked while typing,</li>
+ *   <li><b>Running</b> ({@link SetupScreenRunning}): the clinic plan while the simulation runs,</li>
+ *   <li><b>Results</b> ({@link SetupScreenResults}): the results of the finished run.</li>
+ * </ul>
+ * The class implements {@link ISimulatorUI}, so the controller can read the settings
+ * and send the results here.
+ */
 public class SimulatorGUI extends Application implements ISimulatorUI {
 
+	/** Creates the application; JavaFX calls this in {@link #launch(String...)}. */
+	public SimulatorGUI() {
+	}
+
 	// Controller object (UI needs)
+	/** The controller that starts the runs and changes their speed. */
 	private IControllerVtoM controller;
 
+	/** The Running screen; it is also the {@link IVisualisation}. */
 	private SetupScreenRunning runningScreen; // implements IVisualisation
+	/** The Set up screen. */
 	private SetupScreen startScreen;
+	/** The Results screen. */
 	private SetupScreenResults resultScreen;
+	/** The window. */
 	private Stage stage;
 
 	// UI STart Components:
 		// Start Side Bar
+	/** Simulation time field (minutes). */
 	private TextField startTime;
+	/** Delay field (milliseconds). */
 	private TextField startDelay;
+	/** New patient interval field (minutes). */
 	private TextField startArrivalInt;
 
+	/** Check-up share field (percent). */
 	private TextField checkUp;
+	/** Tooth pain share field (percent). */
 	private TextField toothPain;
+	/** Cleaning share: what is left of 100 %, computed. */
 	private Label cleaning;
 
+	/** The Start button; disabled while a setting is wrong. */
 	private Button startButton;
+	/** Shows what is wrong with the settings. */
 	private Label errorLabel;
 
 
 	// UI Running Components: read from runningScreen (getClock(), getDayBar(), ...)
 
 
+	/** Sets the trace level and creates the controller (before the window is made). */
 	@Override
 	public void init() {
 		Trace.setTraceLevel(Level.INFO);
 		controller = new Controller(this);
 	}
 
+	/**
+	 * Builds the three screens, connects the buttons and fields, and shows the Set up screen.
+	 *
+	 * @param primaryStage the window given by JavaFX
+	 */
 	@Override
 	public void start(Stage primaryStage) {
 		Assets.loadFonts();
@@ -205,6 +238,7 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 		resultSidebar.getCleaning().setText(cleaningText);
 	}
 
+	/** Shows the cleaning share: 100 % minus check-up and tooth pain, or a dash if that is not a number. */
 	private void updateCleaning() {
 		try {
 			double rest = 100 - Double.parseDouble(checkUp.getText().trim())
@@ -239,12 +273,20 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 				dist(plan.getDentistMean(), plan.getDentistVariance()));
 	}
 
+	/**
+	 * Reads a mean and a variance field into a distribution setting.
+	 *
+	 * @param mean     the mean field
+	 * @param variance the variance field
+	 * @return the distribution setting
+	 */
 	private static SimulationParams.Dist dist(TextField mean, TextField variance) {
 		return new SimulationParams.Dist(
 				Double.parseDouble(mean.getText().trim()),
 				Double.parseDouble(variance.getText().trim()));
 	}
 
+	/** Checks the settings: disables Start and shows the error if something is wrong. */
 	private void validate() {
 		if (startButton == null || startScreen == null || errorLabel == null) return;
 		String error = findError();
@@ -253,6 +295,11 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 		errorLabel.setVisible(error != null);
 		errorLabel.setManaged(error != null);
 	}
+	/**
+	 * Finds the first wrong setting.
+	 *
+	 * @return an error message for the user, or {@code null} if every setting is fine
+	 */
 	private String findError() {
 		try {
 			if (read(startTime) <= 0)
@@ -280,6 +327,15 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 		}
 	}
 
+	/**
+	 * Checks the mean and variance of one room.
+	 *
+	 * @param room     the room name used in the message
+	 * @param mean     the mean field
+	 * @param variance the variance field
+	 * @return an error message, or {@code null} if both are fine
+	 * @throws NumberFormatException if a field is not a number
+	 */
 	private String roomError(String room, TextField mean, TextField variance) {
 		if (read(mean) <= 0)
 			return room + ": mean must be greater than 0.";
@@ -288,6 +344,13 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 		return null;
 	}
 
+	/**
+	 * Reads a number from a text field.
+	 *
+	 * @param field the field
+	 * @return the number in the field
+	 * @throws NumberFormatException if the text is not a finite number
+	 */
 	private double read(TextField field) {
 		double x = Double.parseDouble(field.getText().trim());
 		if (Double.isNaN(x) || Double.isInfinite(x)) {
@@ -296,10 +359,25 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 		return x;
 	}
 
+	/**
+	 * Gives the new patient interval from the Set up screen.
+	 *
+	 * @return mean time between arrivals, in minutes
+	 */
 	public double getArrivalInterval() { return Double.parseDouble(startArrivalInt.getText().trim()); }
 
+	/**
+	 * Gives the check-up share from the Set up screen.
+	 *
+	 * @return share of check-up patients, 0.0 to 1.0
+	 */
 	public double getCheckUpShare()    { return Double.parseDouble(checkUp.getText().trim()) / 100; }
 
+	/**
+	 * Gives the tooth pain share from the Set up screen.
+	 *
+	 * @return share of tooth pain patients, 0.0 to 1.0
+	 */
 	public double getToothPainShare()  { return Double.parseDouble(toothPain.getText().trim()) / 100; }
 
 
@@ -348,6 +426,11 @@ public class SimulatorGUI extends Application implements ISimulatorUI {
 	}
 
 	/* JavaFX-application (UI) start-up */
+	/**
+	 * Starts the JavaFX application.
+	 *
+	 * @param args command line arguments
+	 */
 	public static void main(String[] args) {
 		launch(args);
 	}

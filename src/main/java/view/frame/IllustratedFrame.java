@@ -34,24 +34,32 @@ import view.theme.Assets;
  * The printed page around the clinic: the vine and the little creatures.
  * The clinic plan sits inside it at 106, 104, and the drawings lie on top of the plan,
  * because a few of them creep over the walls.
- *
- * Use one frame for Set up and Running, and swap only the plan with setPlan(...).
- *
+ * <p>
+ * Use one frame for Set up and Running, and swap only the plan with {@link #setPlan(Region)}.
+ * <p>
  * The frame can follow a simulation:
- *   wake()                         at Start: the creatures wake one by one, ink runs along the vine
- *   patientEntered(), patientPaid() the moon hops, coins fly up
- *   setWaiting(n)                  more patients waiting = everything moves faster
- *   settle()                       at the end: slow down, stop on pose 0, look like before Start
+ * <ul>
+ *   <li>{@link #wake()}: at Start the creatures wake one by one, ink runs along the vine,</li>
+ *   <li>{@link #patientEntered()}, {@link #patientPaid()}: the moon hops, coins fly up,</li>
+ *   <li>{@link #setWaiting(int)}: more patients waiting = everything moves faster,</li>
+ *   <li>{@link #settle()}: at the end slow down, stop on pose 0, look like before Start.</li>
+ * </ul>
  */
 public class IllustratedFrame extends Pane {
 
+    /** Width of the frame. */
     public static final double WIDTH = 964;
+    /** Height of the frame. */
     public static final double HEIGHT = 812;
 
+    /** Left edge of the clinic plan inside the frame. */
     private static final double PLAN_X = 106;
+    /** Top edge of the clinic plan inside the frame. */
     private static final double PLAN_Y = 104;
+    /** Width of the clinic plan. */
     private static final double PLAN_WIDTH = 752;
 
+    /** The colour of the ink lines. */
     private static final Color INK = Color.web("#1B1714");
 
     /** Back to front: the first one is drawn first, so later ones lie on top of it. */
@@ -64,9 +72,11 @@ public class IllustratedFrame extends Pane {
     /** Flipbook speed by how many patients are waiting: 0, 1, 2, 3, 4 or more. */
     private static final double[] RATE_BY_WAITING = {0.65, 0.9, 1.2, 1.5, 1.8};
 
-    /** Coins: where they start, their size and the number of poses in a_coin.png. */
+    /** Coins: where they start (x, y). */
     private static final double[][] COIN_START = {{868, 600}, {884, 606}, {902, 602}, {874, 612}, {920, 610}};
+    /** Size of one coin on screen. */
     private static final double COIN_W = 19, COIN_H = 18;
+    /** The number of poses in a_coin.png. */
     private static final int COIN_POSES = 4;
 
     /** Holds the clinic plan. */
@@ -75,29 +85,43 @@ public class IllustratedFrame extends Pane {
     /** Holds the drawings. Clicks go through it to the fields under it. */
     private final Pane artLayer = new Pane();
 
+    /** The flipbook of every creature. */
     private final Map<FrameSprite, Flipbook> flipbooks = new EnumMap<>(FrameSprite.class);
 
     // the vine: three whole pictures, shown in turn as 0, 1, 0, 2
+    /** The three pictures of the vine. */
     private final Image[] vineImages = new Image[3];
+    /** Shows the vine. */
     private final ImageView vine;
+    /** Shows the vine pictures in turn as 0, 1, 0, 2. */
     private final Timeline vineLoop;
 
     // ink running along the vine at Start
+    /** The ink line along the vine. */
     private final SVGPath ink = new SVGPath();
+    /** Runs the ink once along the vine. */
     private Timeline inkRun;
 
     // shoots that grow and shrink while running
+    /** Little curls on the vine. */
     private final List<SVGPath> shoots = new ArrayList<>();
+    /** Grows and shrinks each shoot. */
     private final List<Timeline> shootLoops = new ArrayList<>();
 
     // the moon hops when a patient enters, coins fly when one pays
+    /** The coins that fly up when a patient pays. */
     private final List<ImageView> coins = new ArrayList<>();
+    /** The hop of the moon, or {@code null}. */
     private Timeline hop;
+    /** The flight of the coins, or {@code null}. */
     private Timeline coinBurst;
 
+    /** {@code false}: the frame stays still. */
     private boolean animated = true;
+    /** {@code true} while a run is going on. */
     private boolean awake;
 
+    /** Builds the frame with the vine, the creatures and the coins, all still (also used by FXML). */
     public IllustratedFrame() {
         setPrefSize(WIDTH, HEIGHT);
         setMinSize(WIDTH, HEIGHT);
@@ -149,14 +173,21 @@ public class IllustratedFrame extends Pane {
         getChildren().addAll(planLayer, artLayer);
     }
 
-    /** The clinic plan inside the frame, or null if there is none yet. */
+    /**
+     * The clinic plan inside the frame, or null if there is none yet.
+     *
+     * @return the clinic plan, or {@code null}
+     */
     public Region getPlan() {
         return planLayer.getChildren().isEmpty() ? null : (Region) planLayer.getChildren().get(0);
     }
 
     /**
      * Puts a clinic plan inside the frame, replacing the one that was there.
-     * With getPlan() this is a "plan" property, so FXML can nest it: <IllustratedFrame><plan>...</plan></IllustratedFrame>
+     * With getPlan() this is a "plan" property, so FXML can nest it:
+     * {@code <IllustratedFrame><plan>...</plan></IllustratedFrame>}
+     *
+     * @param plan the clinic plan
      */
     public void setPlan(Region plan) {
         plan.setPrefWidth(PLAN_WIDTH);
@@ -168,7 +199,11 @@ public class IllustratedFrame extends Pane {
 
     // ------------------------------------------------------------------ following the simulation
 
-    /** Turns all the frame animation on or off. Off: the frame stays still. */
+    /**
+     * Turns all the frame animation on or off. Off: the frame stays still.
+     *
+     * @param animated {@code true} to animate
+     */
     public void setAnimated(boolean animated) {
         this.animated = animated;
         if (!animated) {
@@ -176,6 +211,7 @@ public class IllustratedFrame extends Pane {
         }
     }
 
+    /** {@return {@code true} if the frame is animated} */
     public boolean isAnimated() {
         return animated;
     }
@@ -247,7 +283,11 @@ public class IllustratedFrame extends Pane {
         coinBurst.play();
     }
 
-    /** How many patients wait in all the queues together: more waiting, faster creatures. */
+    /**
+     * How many patients wait in all the queues together: more waiting, faster creatures.
+     *
+     * @param waiting patients waiting in all queues together
+     */
     public void setWaiting(int waiting) {
         double rate = RATE_BY_WAITING[Math.max(0, Math.min(waiting, RATE_BY_WAITING.length - 1))];
         for (Flipbook book : flipbooks.values()) {
@@ -298,6 +338,7 @@ public class IllustratedFrame extends Pane {
         hideCoins();
     }
 
+    /** Hides the coins and puts them back where they start. */
     private void hideCoins() {
         for (ImageView coin : coins) {
             coin.setVisible(false);
@@ -353,7 +394,14 @@ public class IllustratedFrame extends Pane {
         }
     }
 
-    /** An ink line along an SVG path, hidden: one dash as long as the path, moved by strokeDashOffset. */
+    /**
+     * An ink line along an SVG path, hidden: one dash as long as the path, moved by strokeDashOffset.
+     *
+     * @param shape   the shape to style
+     * @param content the SVG path
+     * @param width   line width
+     * @param length  length of the path
+     */
     private static void styleStroke(SVGPath shape, String content, double width, double length) {
         shape.setContent(content);
         shape.setFill(null);
@@ -365,7 +413,12 @@ public class IllustratedFrame extends Pane {
         shape.setStrokeDashOffset(length);
     }
 
-    /** Length of a path made only of M, L and Z with straight lines (as in vine-path.txt). */
+    /**
+     * Length of a path made only of M, L and Z with straight lines (as in vine-path.txt).
+     *
+     * @param path the SVG path
+     * @return the length of the path
+     */
     private static double pathLength(String path) {
         Matcher m = Pattern.compile("-?\\d+(?:\\.\\d+)?").matcher(path);
         List<Double> numbers = new ArrayList<>();
@@ -383,6 +436,14 @@ public class IllustratedFrame extends Pane {
         return length;
     }
 
+    /**
+     * Reads a text file from the resources.
+     *
+     * @param path resource path
+     * @return the text of the file
+     * @throws IllegalArgumentException if there is no such file
+     * @throws IllegalStateException    if the file cannot be read
+     */
     private static String readText(String path) {
         try (InputStream stream = IllustratedFrame.class.getResourceAsStream(path)) {
             if (stream == null) {

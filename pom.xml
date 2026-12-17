@@ -60,6 +60,33 @@
                     <mainClass>Main</mainClass>
                 </configuration>
             </plugin>
+            <!-- "mvn javadoc:javadoc" writes the HTML documentation to docs/apidocs (open index.html) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.11.2</version>
+                <configuration>
+                    <outputDirectory>${project.basedir}/docs</outputDirectory>
+                    <show>private</show>
+                    <author>true</author>
+                    <version>true</version>
+                    <doctitle>Dental Clinic Simulator</doctitle>
+                    <windowtitle>Dental Clinic Simulator</windowtitle>
+                    <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
+                    <links>
+                        <link>https://openjfx.io/javadoc/21/</link>
+                    </links>
+                    <!-- the eduni library uses its own @date tag -->
+                    <tags>
+                        <tag>
+                            <name>date</name>
+                            <placement>a</placement>
+                            <head>Date:</head>
+                        </tag>
+                    </tags>
+                    <failOnWarnings>false</failOnWarnings>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 

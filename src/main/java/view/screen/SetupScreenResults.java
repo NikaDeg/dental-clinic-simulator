@@ -15,9 +15,16 @@ import view.sidebar.SidebarResult;
 public class SetupScreenResults extends BorderPane {
 
     // filled in by FXMLLoader from the fx:id attributes in the FXML
+    /** The sidebar with the settings of the run and the buttons. */
     @FXML private SidebarResult sidebar;
+    /** The results of the run. */
     @FXML private Results results;
 
+    /**
+     * Loads the screen from {@code /fxml/SetupScreenResults.fxml}.
+     *
+     * @throws IllegalStateException if the FXML file cannot be loaded
+     */
     public SetupScreenResults() {
         FXMLLoader loader = new FXMLLoader(SetupScreenResults.class.getResource("/fxml/SetupScreenResults.fxml"));
         loader.setRoot(this);       // <fx:root> becomes this BorderPane
@@ -30,6 +37,8 @@ public class SetupScreenResults extends BorderPane {
         }
     }
 
+    /** {@return the sidebar with the settings of the run and the buttons} */
     public SidebarResult getSidebar() { return sidebar; }
+    /** {@return the results part of the screen} */
     public Results getResults() { return results; }
 }

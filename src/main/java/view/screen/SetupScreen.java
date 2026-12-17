@@ -19,11 +19,20 @@ import view.theme.Assets;
 public class SetupScreen extends BorderPane {
 
     // filled in by FXMLLoader from the fx:id attributes in the FXML
+    /** The sidebar with the settings and the Start button. */
     @FXML private SidebarStart sidebar;
+    /** The heading. */
     @FXML private Label title;
+    /** The illustrated frame around the clinic plan. */
     @FXML private IllustratedFrame frame;
+    /** The clinic plan with the service time fields. */
     @FXML private ClinicPlanSetup plan;
 
+    /**
+     * Loads the screen from {@code /fxml/SetupScreenStart.fxml}.
+     *
+     * @throws IllegalStateException if the FXML file cannot be loaded
+     */
     public SetupScreen() {
         FXMLLoader loader = new FXMLLoader(SetupScreen.class.getResource("/fxml/SetupScreenStart.fxml"));
         loader.setRoot(this);       // <fx:root> becomes this BorderPane
@@ -42,14 +51,17 @@ public class SetupScreen extends BorderPane {
         title.setText(Assets.spaced(title.getText()));
     }
 
+    /** {@return the sidebar with the settings and the Start button} */
     public SidebarStart getSidebar() {
         return sidebar;
     }
 
+    /** {@return the illustrated frame around the clinic plan} */
     public IllustratedFrame getFrame() {
         return frame;
     }
 
+    /** {@return the clinic plan with the service time fields} */
     public ClinicPlanSetup getPlan() {
         return plan;
     }
