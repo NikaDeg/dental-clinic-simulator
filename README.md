@@ -46,3 +46,11 @@ Each finished run can be saved to MariaDB. The simulator also works without the 
 | `simu.data` | Saves runs to the database |
 | `controller` | Connects the engine and the UI |
 | `view` | JavaFX screens: Set up, Running and Results |
+
+## Team
+
+A team project for the Object-Oriented Programming course at Metropolia University of Applied Sciences.
+
+gesk-u · Anastasiia · Veranika (NikaDeg)
+
+Mirrored from [gesk-u/SimulatorGUI](https://github.com/gesk-u/SimulatorGUI). The full commit history is kept.
