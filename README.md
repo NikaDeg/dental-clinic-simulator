@@ -3,6 +3,10 @@
 A discrete event simulation of a dental clinic, with a JavaFX user interface.
 Set up the clinic, watch patients move through the rooms, and compare the results.
 
+| Set up | Running | Results |
+|---|---|---|
+| ![Set up the clinic: service times per room and the patient mix](docs/screenshots/setup.jpg) | ![Simulation running: patients (teeth) moving between rooms, live utilization](docs/screenshots/running.jpg) | ![Results: average wait, time in clinic, utilization per service point](docs/screenshots/results.jpg) |
+
 Patients arrive at random times and come for one of three reasons:
 
 | Visit reason | Route through the clinic |
