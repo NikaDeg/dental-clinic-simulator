@@ -55,6 +55,8 @@ Each finished run can be saved to MariaDB. The simulator also works without the 
 
 A team project for the Object-Oriented Programming course at Metropolia University of Applied Sciences.
 
-gesk-u · Anastasiia · Veranika (NikaDeg)
+@gesk-u · @NikaDeg
+
+**My part (NikaDeg):** the core model classes (Customer, ServicePoint, visit reasons and event types), passing the Set up form to the engine with validation messages, the speed and skip controls, and saving finished runs to MariaDB.
 
 Mirrored from [gesk-u/SimulatorGUI](https://github.com/gesk-u/SimulatorGUI). The full commit history is kept.
